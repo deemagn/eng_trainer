@@ -8,15 +8,12 @@ const S2_PASS = 4;
 function loadProgress() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
 }
-
 function saveProgress(p) {
     try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch {}
 }
-
 function getState(id, progress) {
     return progress[id] || { stage: 1, s1: 0, s2: 0 };
 }
-
 function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -48,23 +45,32 @@ export async function initTestWords(container) {
 
     function recordCorrect(id) {
         const s = getState(id, progress);
-        if (s.stage === 1) { s.s1++; if (s.s1 >= S1_PASS) s.stage = 2; }
+        if (s.stage === 1)      { s.s1++; if (s.s1 >= S1_PASS) s.stage = 2; }
         else if (s.stage === 2) { s.s2++; if (s.s2 >= S2_PASS) s.stage = 3; }
         progress[id] = s;
         saveProgress(progress);
     }
 
-    function metaHTML(word) {
-        return `<div class="tw-meta">
-            <span class="tw-stage-badge tw-stage-badge--${getState(word.id, progress).stage}">${stageLabel(word.id)}</span>
-            <span class="tw-pool-count">${getPool().length} слов</span>
-        </div>`;
+    // Card HTML — only definition inside, interaction is outside
+    function cardHTML(word) {
+        return `
+            <div class="tw-card-scene">
+                <div class="tw-card" id="tw-card">
+                    <div class="tw-card-face">
+                        <span class="tw-card-badge tw-stage-badge--${getState(word.id, progress).stage}" style="align-self:flex-start">${stageLabel(word.id)}</span>
+                        <p class="tw-definition">${word.definition}</p>
+                    </div>
+                    <div class="tw-card-face tw-card-back">
+                        <p class="tw-answer-word">${word.word}</p>
+                    </div>
+                </div>
+            </div>`;
     }
 
     function flipCard(card, correct) {
         setTimeout(() => {
             card.classList.add('tw-flipped', correct ? 'tw-card--correct' : 'tw-card--wrong');
-        }, correct ? 400 : 200);
+        }, 300);
     }
 
     // ── Stage 1: Multiple Choice ──────────────────────────────
@@ -74,34 +80,24 @@ export async function initTestWords(container) {
 
         container.innerHTML = `
             <div class="tw-wrap">
-                ${metaHTML(word)}
-                <div class="tw-card-scene">
-                    <div class="tw-card" id="tw-card">
-                        <div class="tw-card-face tw-card-front">
-                            <p class="tw-definition">${word.definition}</p>
-                            <div class="tw-options" id="tw-options">
-                                ${options.map(o => `<button class="tw-option" data-word="${o}">${o}</button>`).join('')}
-                            </div>
-                        </div>
-                        <div class="tw-card-face tw-card-back">
-                            <p class="tw-answer-word">${word.word}</p>
-                            <p class="tw-answer-def">${word.definition}</p>
-                        </div>
-                    </div>
+                ${cardHTML(word)}
+                <div class="tw-options" id="tw-options">
+                    ${options.map(o => `<button class="tw-option" data-word="${o}">${o}</button>`).join('')}
                 </div>
-                <div class="tw-next-wrap" id="tw-next-wrap" style="visibility:hidden">
+                <div class="tw-next-wrap" id="tw-next-wrap" style="display:none">
                     <button class="tw-next-btn" id="tw-next">Следующее →</button>
                 </div>
             </div>`;
 
-        const card = container.querySelector('#tw-card');
+        const card      = container.querySelector('#tw-card');
+        const optionsEl = container.querySelector('#tw-options');
 
-        container.querySelectorAll('.tw-option').forEach(btn => {
+        optionsEl.querySelectorAll('.tw-option').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (card.classList.contains('tw-flipped')) return;
                 const isCorrect = btn.dataset.word === word.word;
 
-                container.querySelectorAll('.tw-option').forEach(b => {
+                optionsEl.querySelectorAll('.tw-option').forEach(b => {
                     b.disabled = true;
                     if (b.dataset.word === word.word) b.classList.add('tw-option--correct');
                     else if (b === btn) b.classList.add('tw-option--wrong');
@@ -111,8 +107,9 @@ export async function initTestWords(container) {
                 flipCard(card, isCorrect);
 
                 setTimeout(() => {
-                    container.querySelector('#tw-next-wrap').style.visibility = '';
-                }, 800);
+                    optionsEl.style.display = 'none';
+                    container.querySelector('#tw-next-wrap').style.display = '';
+                }, 900);
             });
         });
 
@@ -121,8 +118,8 @@ export async function initTestWords(container) {
 
     // ── Stage 2: Letter Boxes ─────────────────────────────────
     function renderStage2(word) {
-        const letters       = word.word.split('');
-        const nonSpaceIdxs  = letters.map((ch, i) => ch !== ' ' ? i : -1).filter(i => i >= 0);
+        const letters      = word.word.split('');
+        const nonSpaceIdxs = letters.map((ch, i) => ch !== ' ' ? i : -1).filter(i => i >= 0);
         const nonSpaceChars = nonSpaceIdxs.map(i => letters[i]);
         let hintedCount = 0;
 
@@ -131,37 +128,25 @@ export async function initTestWords(container) {
             return letters.map((ch, i) => {
                 if (ch === ' ') return '<span class="tw-box-space"></span>';
                 const nsIdx = nonSpaceIdxs.indexOf(i);
-                if (nsIdx < hintedCount) {
-                    return `<span class="tw-box tw-box--hinted">${ch}</span>`;
-                }
-                const userChar = inputVal[userIdx] || '';
-                userIdx++;
-                return `<span class="tw-box${userChar ? ' tw-box--filled' : ''}">${userChar}</span>`;
+                if (nsIdx < hintedCount) return `<span class="tw-box tw-box--hinted">${ch}</span>`;
+                const c = inputVal[userIdx++] || '';
+                return `<span class="tw-box${c ? ' tw-box--filled' : ''}">${c}</span>`;
             }).join('');
         }
 
         container.innerHTML = `
             <div class="tw-wrap">
-                ${metaHTML(word)}
-                <div class="tw-card-scene">
-                    <div class="tw-card" id="tw-card">
-                        <div class="tw-card-face tw-card-front">
-                            <p class="tw-definition">${word.definition}</p>
-                            <div class="tw-boxes" id="tw-boxes">${buildBoxesHTML('')}</div>
-                            <input id="tw-input" class="tw-hidden-input" type="text"
-                                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-                            <div class="tw-row-actions">
-                                <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
-                                <button class="tw-submit-btn" id="tw-submit">Проверить</button>
-                            </div>
-                        </div>
-                        <div class="tw-card-face tw-card-back">
-                            <p class="tw-answer-word">${word.word}</p>
-                            <p class="tw-answer-def">${word.definition}</p>
-                        </div>
+                ${cardHTML(word)}
+                <div id="tw-interact">
+                    <div class="tw-boxes" id="tw-boxes">${buildBoxesHTML('')}</div>
+                    <input id="tw-input" class="tw-hidden-input" type="text"
+                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <div class="tw-row-actions">
+                        <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
+                        <button class="tw-submit-btn" id="tw-submit">Проверить</button>
                     </div>
                 </div>
-                <div class="tw-next-wrap" id="tw-next-wrap" style="visibility:hidden">
+                <div class="tw-next-wrap" id="tw-next-wrap" style="display:none">
                     <button class="tw-next-btn" id="tw-next">Следующее →</button>
                 </div>
             </div>`;
@@ -169,8 +154,9 @@ export async function initTestWords(container) {
         const card    = container.querySelector('#tw-card');
         const input   = container.querySelector('#tw-input');
         const boxesEl = container.querySelector('#tw-boxes');
+        const interact = container.querySelector('#tw-interact');
 
-        boxesEl.addEventListener('click', () => input.focus());
+        container.querySelector('#tw-boxes').addEventListener('click', () => input.focus());
         setTimeout(() => input.focus(), 50);
 
         function refresh() {
@@ -178,7 +164,6 @@ export async function initTestWords(container) {
             input.value = val;
             boxesEl.innerHTML = buildBoxesHTML(val);
         }
-
         input.addEventListener('input', refresh);
 
         container.querySelector('#tw-hint').addEventListener('click', () => {
@@ -191,37 +176,27 @@ export async function initTestWords(container) {
             if (card.classList.contains('tw-flipped')) return;
             const val = input.value.replace(/[^a-zA-Z'-]/g, '');
 
-            // Build full answer from hinted + typed chars
             let combined = '';
-            let userIdx  = 0;
-            for (let nsIdx = 0; nsIdx < nonSpaceChars.length; nsIdx++) {
-                if (nsIdx < hintedCount) {
-                    combined += nonSpaceChars[nsIdx];
-                } else {
-                    combined += val[userIdx] ?? '';
-                    userIdx++;
-                }
+            let userIdx = 0;
+            for (let ni = 0; ni < nonSpaceChars.length; ni++) {
+                combined += ni < hintedCount ? nonSpaceChars[ni] : (val[userIdx++] ?? '');
             }
-            // Re-insert spaces
-            let full = '';
-            let cIdx = 0;
+            let full = '', cIdx = 0;
             for (const ch of letters) {
-                if (ch === ' ') full += ' ';
-                else full += combined[cIdx++] ?? '';
+                full += ch === ' ' ? ' ' : (combined[cIdx++] ?? '');
             }
 
             const isCorrect = full.toLowerCase().trim() === word.word.toLowerCase().trim();
             if (isCorrect) recordCorrect(word.id);
 
-            // Colour boxes
-            boxesEl.querySelectorAll('.tw-box').forEach((box, i) => {
-                box.classList.add(isCorrect ? 'tw-box--correct' : 'tw-box--wrong');
-            });
+            boxesEl.querySelectorAll('.tw-box').forEach(b =>
+                b.classList.add(isCorrect ? 'tw-box--correct' : 'tw-box--wrong'));
 
             flipCard(card, isCorrect);
             setTimeout(() => {
-                container.querySelector('#tw-next-wrap').style.visibility = '';
-            }, 800);
+                interact.style.display = 'none';
+                container.querySelector('#tw-next-wrap').style.display = '';
+            }, 900);
         }
 
         container.querySelector('#tw-submit').addEventListener('click', checkAnswer);
@@ -232,44 +207,36 @@ export async function initTestWords(container) {
     // ── Stage 3: Free Input ───────────────────────────────────
     function renderStage3(word) {
         let hintRevealed = 0;
-        let answered     = false;
+        let answered = false;
 
         container.innerHTML = `
             <div class="tw-wrap">
-                ${metaHTML(word)}
-                <div class="tw-card-scene">
-                    <div class="tw-card" id="tw-card">
-                        <div class="tw-card-face tw-card-front">
-                            <p class="tw-definition">${word.definition}</p>
-                            <input id="tw-input" class="tw-free-input" type="text"
-                                placeholder="Введите фразовый глагол…"
-                                autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-                            <p class="tw-hint-text" id="tw-hint-text"></p>
-                            <div class="tw-row-actions">
-                                <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
-                                <button class="tw-submit-btn" id="tw-submit">Проверить</button>
-                            </div>
-                        </div>
-                        <div class="tw-card-face tw-card-back">
-                            <p class="tw-answer-word">${word.word}</p>
-                            <p class="tw-answer-def">${word.definition}</p>
-                        </div>
+                ${cardHTML(word)}
+                <div id="tw-interact">
+                    <input id="tw-input" class="tw-free-input" type="text"
+                        placeholder="Введите фразовый глагол…"
+                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                    <p class="tw-hint-text" id="tw-hint-text"></p>
+                    <div class="tw-row-actions">
+                        <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
+                        <button class="tw-submit-btn" id="tw-submit">Проверить</button>
                     </div>
                 </div>
-                <div class="tw-next-wrap" id="tw-next-wrap" style="visibility:hidden">
+                <div class="tw-next-wrap" id="tw-next-wrap" style="display:none">
                     <button class="tw-learned-btn" id="tw-learned" style="display:none">✓ Выучено</button>
                     <button class="tw-next-btn" id="tw-next">Следующее →</button>
                 </div>
             </div>`;
 
-        const card      = container.querySelector('#tw-card');
-        const input     = container.querySelector('#tw-input');
-        const hintText  = container.querySelector('#tw-hint-text');
+        const card     = container.querySelector('#tw-card');
+        const input    = container.querySelector('#tw-input');
+        const hintText = container.querySelector('#tw-hint-text');
+        const interact = container.querySelector('#tw-interact');
         setTimeout(() => input.focus(), 50);
 
         container.querySelector('#tw-hint').addEventListener('click', () => {
             hintRevealed = Math.min(hintRevealed + 1, word.word.length);
-            const shown = word.word.substring(0, hintRevealed);
+            const shown  = word.word.substring(0, hintRevealed);
             const dashes = word.word.substring(hintRevealed).replace(/[^ ]/g, '_');
             hintText.textContent = shown + dashes;
         });
@@ -277,14 +244,14 @@ export async function initTestWords(container) {
         function checkAnswer() {
             if (answered) return;
             answered = true;
-
             const isCorrect = input.value.trim().toLowerCase() === word.word.toLowerCase();
             if (isCorrect) recordCorrect(word.id);
 
             flipCard(card, isCorrect);
             setTimeout(() => {
+                interact.style.display = 'none';
                 const nextWrap = container.querySelector('#tw-next-wrap');
-                nextWrap.style.visibility = '';
+                nextWrap.style.display = '';
                 if (isCorrect) {
                     const learnedBtn = container.querySelector('#tw-learned');
                     learnedBtn.style.display = '';
@@ -294,7 +261,7 @@ export async function initTestWords(container) {
                         loadNext();
                     });
                 }
-            }, 800);
+            }, 900);
         }
 
         container.querySelector('#tw-submit').addEventListener('click', checkAnswer);
@@ -304,20 +271,15 @@ export async function initTestWords(container) {
 
     // ── All learned ───────────────────────────────────────────
     function renderComplete() {
-        container.innerHTML = `
-            <div class="tw-wrap">
-                <p class="tw-empty">Все слова выучены! 🎉</p>
-            </div>`;
+        container.innerHTML = `<div class="tw-wrap"><p class="tw-empty">Все слова выучены! 🎉</p></div>`;
     }
 
     // ── Entry ─────────────────────────────────────────────────
     function loadNext() {
         const pool = getPool();
         if (pool.length === 0) { renderComplete(); return; }
-
         const word  = pool[Math.floor(Math.random() * pool.length)];
         const stage = getState(word.id, progress).stage;
-
         if (stage === 1) renderStage1(word);
         else if (stage === 2) renderStage2(word);
         else renderStage3(word);

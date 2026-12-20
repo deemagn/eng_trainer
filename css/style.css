@@ -2730,36 +2730,11 @@ body {
     .tw-wrap { width: calc(100vw - 48px); }
 }
 
-/* Meta row */
-.tw-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-}
-
-.tw-stage-badge {
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-    padding: 4px 12px;
-    border-radius: 20px;
-}
-.tw-stage-badge--1 { color: #6366f1; background: #eef2ff; }
-.tw-stage-badge--2 { color: #d97706; background: #fffbeb; }
-.tw-stage-badge--3 { color: #16a34a; background: #f0fdf4; }
-
-.tw-pool-count {
-    font-size: 12px;
-    color: #64748b;
-}
-
-/* Card — mirrors existing .card-container / .card / .card-face */
+/* ── Card (mirrors .card-container / .card / .card-face) ── */
 .tw-card-scene {
     perspective: 1200px;
     width: 100%;
-    height: 240px;
+    height: 260px;
 }
 
 .tw-card {
@@ -2781,10 +2756,10 @@ body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 10px;
+    gap: 12px;
     border-radius: 24px;
     background: #fff;
-    padding: 28px 32px;
+    padding: 32px;
     box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
@@ -2793,15 +2768,30 @@ body {
     background: linear-gradient(160deg, #f8faff 0%, #eef2ff 100%);
 }
 
-/* Card content */
+/* stage badge inside card */
+.tw-card-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+}
+.tw-stage-badge--1 { color: #6366f1; background: #eef2ff; }
+.tw-stage-badge--2 { color: #d97706; background: #fffbeb; }
+.tw-stage-badge--3 { color: #16a34a; background: #f0fdf4; }
+
+/* Definition text — dark like existing card h2 */
 .tw-definition {
-    font-size: 16px;
-    line-height: 1.65;
-    color: #334155;
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #1e293b;
     text-align: center;
     margin: 0;
 }
 
+/* Word on card back */
 .tw-answer-word {
     font-size: 30px;
     font-weight: 700;
@@ -2810,15 +2800,15 @@ body {
     margin: 0;
 }
 
-/* Card result glow */
+/* Result glow on card */
 .tw-card.tw-card--correct {
-    box-shadow: 0 0 0 3px #22c55e, 0 30px 70px rgba(34,197,94,0.3);
+    filter: drop-shadow(0 0 12px rgba(34,197,94,0.6));
 }
 .tw-card.tw-card--wrong {
-    box-shadow: 0 0 0 3px #ef4444, 0 30px 70px rgba(239,68,68,0.25);
+    filter: drop-shadow(0 0 12px rgba(239,68,68,0.5));
 }
 
-/* Stage 1: 3 option buttons, full card width */
+/* ── Stage 1: options below card, card width ── */
 .tw-options {
     display: flex;
     flex-direction: column;
@@ -2828,7 +2818,7 @@ body {
 
 .tw-option {
     width: 100%;
-    padding: 13px 16px;
+    padding: 14px 16px;
     border-radius: 12px;
     border: 1px solid rgba(255,255,255,0.1);
     background: rgba(255,255,255,0.05);
@@ -2841,7 +2831,7 @@ body {
 }
 .tw-option:hover:not(:disabled) {
     background: rgba(255,255,255,0.09);
-    border-color: rgba(255,255,255,0.2);
+    border-color: rgba(255,255,255,0.22);
 }
 .tw-option--correct {
     background: rgba(34,197,94,0.18) !important;
@@ -2854,15 +2844,14 @@ body {
     color: #fca5a5 !important;
 }
 
-/* Stage 2: letter boxes */
+/* ── Stage 2: letter boxes ── */
 .tw-boxes {
     display: flex;
     flex-wrap: wrap;
     gap: 5px;
     justify-content: center;
-    padding: 4px 0;
-    cursor: text;
     width: 100%;
+    cursor: text;
 }
 .tw-box {
     width: 30px;
@@ -2890,13 +2879,21 @@ body {
     height: 1px;
 }
 
-/* Stage 2/3 action row: lightbulb + submit */
+/* ── Stage 2/3 action row ── */
+#tw-interact {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
 .tw-row-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     width: 100%;
 }
+
 .tw-hint-btn {
     flex-shrink: 0;
     width: 44px;
@@ -2916,8 +2913,8 @@ body {
 .tw-submit-btn {
     flex: 1;
     padding: 12px 16px;
-    background: rgba(255,255,255,0.07);
-    border: 1px solid rgba(255,255,255,0.14);
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.13);
     border-radius: 12px;
     color: #e2e8f0;
     font-size: 15px;
@@ -2925,9 +2922,9 @@ body {
     cursor: pointer;
     transition: background 0.15s;
 }
-.tw-submit-btn:hover { background: rgba(255,255,255,0.11); }
+.tw-submit-btn:hover { background: rgba(255,255,255,0.1); }
 
-/* Stage 3: free input */
+/* ── Stage 3 free input ── */
 .tw-free-input {
     width: 100%;
     box-sizing: border-box;
@@ -2950,18 +2947,18 @@ body {
     min-height: 20px;
     margin: 0;
     font-family: monospace;
-    width: 100%;
 }
 
-/* Next / Learned wrap */
+/* ── Next / Learned ── */
 .tw-next-wrap {
     display: flex;
     justify-content: center;
     gap: 10px;
     width: 100%;
 }
+
 .tw-next-btn {
-    padding: 14px 48px;
+    padding: 16px 52px;
     font-size: 16px;
     font-weight: 600;
     background: linear-gradient(135deg, #6366f1, #8b5cf6);
@@ -2971,11 +2968,12 @@ body {
     cursor: pointer;
     box-shadow: 0 8px 28px rgba(99,102,241,0.45);
     transition: all 0.2s ease;
+    letter-spacing: 0.2px;
 }
-.tw-next-btn:hover { transform: translateY(-2px); }
+.tw-next-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(99,102,241,0.55); }
 
 .tw-learned-btn {
-    padding: 14px 32px;
+    padding: 16px 36px;
     font-size: 16px;
     font-weight: 600;
     background: linear-gradient(135deg, #22c55e, #16a34a);
