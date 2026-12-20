@@ -2706,208 +2706,181 @@ body {
     margin-top: 4px;
 }
 
+
 /* ══════════════════════════════════════════════════════════
    TEST WORDS
 ══════════════════════════════════════════════════════════ */
 
 .test-page {
-    padding: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-top: 32px;
 }
 
-.test-content {
-    padding: 16px 16px 40px;
-    max-width: 600px;
-    margin: 0 auto;
-}
-
-/* Meta row */
 .tw-wrap {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    align-items: center;
+    gap: 14px;
+    width: 400px;
 }
 
+@media (max-width: 440px) {
+    .tw-wrap { width: calc(100vw - 48px); }
+}
+
+/* Meta row */
 .tw-meta {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    width: 100%;
 }
 
 .tw-stage-badge {
-    font-size: 12px;
-    font-weight: 600;
-    padding: 4px 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    padding: 4px 12px;
     border-radius: 20px;
-    letter-spacing: 0.3px;
 }
-
-.tw-stage-badge--1 {
-    background: rgba(99, 102, 241, 0.15);
-    color: #a5b4fc;
-    border: 1px solid rgba(99, 102, 241, 0.3);
-}
-
-.tw-stage-badge--2 {
-    background: rgba(245, 158, 11, 0.15);
-    color: #fbbf24;
-    border: 1px solid rgba(245, 158, 11, 0.3);
-}
-
-.tw-stage-badge--3 {
-    background: rgba(34, 197, 94, 0.15);
-    color: #4ade80;
-    border: 1px solid rgba(34, 197, 94, 0.3);
-}
+.tw-stage-badge--1 { color: #6366f1; background: #eef2ff; }
+.tw-stage-badge--2 { color: #d97706; background: #fffbeb; }
+.tw-stage-badge--3 { color: #16a34a; background: #f0fdf4; }
 
 .tw-pool-count {
-    font-size: 13px;
-    color: #475569;
+    font-size: 12px;
+    color: #64748b;
 }
 
-/* Card flip */
+/* Card — mirrors existing .card-container / .card / .card-face */
 .tw-card-scene {
-    perspective: 1000px;
+    perspective: 1200px;
+    width: 100%;
+    height: 240px;
 }
 
 .tw-card {
     position: relative;
-    min-height: 320px;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
     transform-style: preserve-3d;
-    transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1),
-                box-shadow 0.3s ease;
-    border-radius: 20px;
 }
 
-.tw-card.tw-flipped {
-    transform: rotateY(180deg);
-}
-
-.tw-card.tw-card--correct {
-    box-shadow: 0 0 0 2px #22c55e, 0 8px 32px rgba(34, 197, 94, 0.25);
-}
-
-.tw-card.tw-card--wrong {
-    box-shadow: 0 0 0 2px #ef4444, 0 8px 32px rgba(239, 68, 68, 0.2);
-}
+.tw-card.tw-flipped { transform: rotateY(180deg); }
 
 .tw-card-face {
     position: absolute;
     inset: 0;
     backface-visibility: hidden;
     -webkit-backface-visibility: hidden;
-    background: #1e293b;
-    border-radius: 20px;
-    padding: 24px 20px 20px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
-    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-radius: 24px;
+    background: #fff;
+    padding: 28px 32px;
+    box-shadow: 0 30px 70px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
 }
 
 .tw-card-back {
     transform: rotateY(180deg);
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    gap: 12px;
+    background: linear-gradient(160deg, #f8faff 0%, #eef2ff 100%);
 }
 
-/* Definition text */
+/* Card content */
 .tw-definition {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.65;
-    color: #cbd5e1;
+    color: #334155;
+    text-align: center;
     margin: 0;
 }
 
-/* Stage 1: options */
+.tw-answer-word {
+    font-size: 30px;
+    font-weight: 700;
+    color: #0f172a;
+    text-align: center;
+    margin: 0;
+}
+
+/* Card result glow */
+.tw-card.tw-card--correct {
+    box-shadow: 0 0 0 3px #22c55e, 0 30px 70px rgba(34,197,94,0.3);
+}
+.tw-card.tw-card--wrong {
+    box-shadow: 0 0 0 3px #ef4444, 0 30px 70px rgba(239,68,68,0.25);
+}
+
+/* Stage 1: 3 option buttons, full card width */
 .tw-options {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    margin-top: auto;
+    gap: 8px;
+    width: 100%;
 }
 
 .tw-option {
     width: 100%;
     padding: 13px 16px;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
     border-radius: 12px;
-    color: #e2e8f0;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(255,255,255,0.05);
+    color: #cbd5e1;
     font-size: 15px;
     font-family: inherit;
     cursor: pointer;
-    text-align: left;
+    text-align: center;
     transition: background 0.15s, border-color 0.15s;
 }
-
 .tw-option:hover:not(:disabled) {
-    background: rgba(99, 102, 241, 0.12);
-    border-color: rgba(99, 102, 241, 0.4);
+    background: rgba(255,255,255,0.09);
+    border-color: rgba(255,255,255,0.2);
 }
-
 .tw-option--correct {
-    background: rgba(34, 197, 94, 0.15) !important;
+    background: rgba(34,197,94,0.18) !important;
     border-color: #22c55e !important;
-    color: #4ade80 !important;
+    color: #86efac !important;
 }
-
 .tw-option--wrong {
-    background: rgba(239, 68, 68, 0.12) !important;
+    background: rgba(239,68,68,0.18) !important;
     border-color: #ef4444 !important;
-    color: #f87171 !important;
+    color: #fca5a5 !important;
 }
 
 /* Stage 2: letter boxes */
 .tw-boxes {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     justify-content: center;
-    padding: 8px 0;
+    padding: 4px 0;
     cursor: text;
+    width: 100%;
 }
-
 .tw-box {
-    width: 32px;
-    height: 42px;
+    width: 30px;
+    height: 40px;
     border-bottom: 2px solid #475569;
     display: flex;
     align-items: flex-end;
     justify-content: center;
-    padding-bottom: 4px;
-    font-size: 20px;
+    padding-bottom: 3px;
+    font-size: 19px;
     font-weight: 600;
     color: #e2e8f0;
-    text-transform: lowercase;
-    transition: border-color 0.15s;
 }
-
-.tw-box-space {
-    width: 16px;
-}
-
-.tw-box--filled {
-    border-bottom-color: #6366f1;
-    color: #a5b4fc;
-}
-
-.tw-box--hinted {
-    border-bottom-color: #f59e0b;
-    color: #fbbf24;
-}
-
-.tw-box--correct {
-    border-bottom-color: #22c55e !important;
-    color: #4ade80 !important;
-}
-
-.tw-box--wrong {
-    border-bottom-color: #ef4444 !important;
-    color: #f87171 !important;
-}
+.tw-box-space { width: 14px; }
+.tw-box--filled  { border-bottom-color: #6366f1; color: #a5b4fc; }
+.tw-box--hinted  { border-bottom-color: #f59e0b; color: #fbbf24; }
+.tw-box--correct { border-bottom-color: #22c55e !important; color: #4ade80 !important; }
+.tw-box--wrong   { border-bottom-color: #ef4444 !important; color: #f87171 !important; }
 
 .tw-hidden-input {
     position: absolute;
@@ -2916,6 +2889,43 @@ body {
     width: 1px;
     height: 1px;
 }
+
+/* Stage 2/3 action row: lightbulb + submit */
+.tw-row-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+.tw-hint-btn {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid rgba(245,158,11,0.35);
+    background: rgba(245,158,11,0.08);
+    color: #fbbf24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.tw-hint-btn:hover { background: rgba(245,158,11,0.18); }
+
+.tw-submit-btn {
+    flex: 1;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px;
+    color: #e2e8f0;
+    font-size: 15px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+.tw-submit-btn:hover { background: rgba(255,255,255,0.11); }
 
 /* Stage 3: free input */
 .tw-free-input {
@@ -2929,128 +2939,59 @@ body {
     font-size: 16px;
     font-family: inherit;
     outline: none;
-    transition: border-color 0.2s;
 }
-
-.tw-free-input:focus {
-    border-color: #6366f1;
-}
+.tw-free-input:focus { border-color: #6366f1; }
 
 .tw-hint-text {
     font-size: 15px;
     color: #f59e0b;
     letter-spacing: 2px;
     text-align: center;
-    min-height: 22px;
+    min-height: 20px;
     margin: 0;
     font-family: monospace;
+    width: 100%;
 }
 
-/* Action row (hint + submit) */
-.tw-row-actions {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: auto;
-}
-
-.tw-hint-btn {
-    flex-shrink: 0;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    border: 1px solid rgba(245, 158, 11, 0.35);
-    background: rgba(245, 158, 11, 0.1);
-    color: #fbbf24;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: background 0.15s;
-}
-
-.tw-hint-btn:hover {
-    background: rgba(245, 158, 11, 0.2);
-}
-
-.tw-submit-btn {
-    flex: 1;
-    padding: 12px 16px;
-    background: linear-gradient(135deg, #6366f1, #4f46e5);
-    border: none;
-    border-radius: 12px;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: inherit;
-    cursor: pointer;
-    transition: opacity 0.15s;
-}
-
-.tw-submit-btn:hover {
-    opacity: 0.9;
-}
-
-/* Card back */
-.tw-answer-word {
-    font-size: 28px;
-    font-weight: 700;
-    color: #e2e8f0;
-    margin: 0;
-}
-
-.tw-answer-def {
-    font-size: 14px;
-    color: #64748b;
-    line-height: 1.6;
-    margin: 0;
-    padding: 0 8px;
-}
-
-/* Next / Learned buttons */
+/* Next / Learned wrap */
 .tw-next-wrap {
     display: flex;
-    align-items: center;
     justify-content: center;
     gap: 10px;
-    padding-top: 4px;
+    width: 100%;
 }
-
 .tw-next-btn {
-    padding: 13px 32px;
-    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    padding: 14px 48px;
+    font-size: 16px;
+    font-weight: 600;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
     border: none;
     border-radius: 50px;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: inherit;
     cursor: pointer;
-    transition: opacity 0.15s;
+    box-shadow: 0 8px 28px rgba(99,102,241,0.45);
+    transition: all 0.2s ease;
 }
-
-.tw-next-btn:hover { opacity: 0.9; }
+.tw-next-btn:hover { transform: translateY(-2px); }
 
 .tw-learned-btn {
-    padding: 13px 24px;
+    padding: 14px 32px;
+    font-size: 16px;
+    font-weight: 600;
     background: linear-gradient(135deg, #22c55e, #16a34a);
+    color: #fff;
     border: none;
     border-radius: 50px;
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    font-family: inherit;
     cursor: pointer;
-    transition: opacity 0.15s;
+    box-shadow: 0 8px 28px rgba(34,197,94,0.4);
+    transition: all 0.2s ease;
 }
+.tw-learned-btn:hover { transform: translateY(-2px); }
 
-.tw-learned-btn:hover { opacity: 0.9; }
-
-/* Complete / empty state */
 .tw-empty {
-    text-align: center;
     color: #64748b;
     font-size: 20px;
     padding: 48px 0;
     margin: 0;
+    text-align: center;
 }

@@ -70,7 +70,7 @@ export async function initTestWords(container) {
     // ── Stage 1: Multiple Choice ──────────────────────────────
     function renderStage1(word) {
         const others  = shuffle(testWords.filter(w => w.id !== word.id));
-        const options = shuffle([word.word, ...others.slice(0, 3).map(w => w.word)]);
+        const options = shuffle([word.word, ...others.slice(0, 2).map(w => w.word)]);
 
         container.innerHTML = `
             <div class="tw-wrap">
