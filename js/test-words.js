@@ -57,7 +57,6 @@ export async function initTestWords(container) {
             <div class="tw-card-scene">
                 <div class="tw-card" id="tw-card">
                     <div class="tw-card-face">
-                        <span class="tw-card-badge tw-stage-badge--${getState(word.id, progress).stage}" style="align-self:flex-start">${stageLabel(word.id)}</span>
                         <p class="tw-definition">${word.definition}</p>
                     </div>
                     <div class="tw-card-face tw-card-back">
