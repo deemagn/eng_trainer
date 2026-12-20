@@ -14,6 +14,9 @@ function saveProgress(p) {
 function getState(id, progress) {
     return progress[id] || { stage: 1, s1: 0, s2: 0 };
 }
+function norm(s) {
+    return s.toLowerCase().replace(/’/g, "'").replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
+}
 function shuffle(arr) {
     const a = [...arr];
     for (let i = a.length - 1; i > 0; i--) {
@@ -117,20 +120,31 @@ export async function initTestWords(container) {
 
     // ── Stage 2: Letter Boxes ─────────────────────────────────
     function renderStage2(word) {
-        const letters      = word.word.split('');
+        const spaced       = word.word.replace(/-/g, ' ');
+        const letters      = spaced.split('');
         const nonSpaceIdxs = letters.map((ch, i) => ch !== ' ' ? i : -1).filter(i => i >= 0);
         const nonSpaceChars = nonSpaceIdxs.map(i => letters[i]);
         let hintedCount = 0;
 
         function buildBoxesHTML(inputVal) {
             let userIdx = 0;
-            return letters.map((ch, i) => {
-                if (ch === ' ') return '<span class="tw-box-space"></span>';
-                const nsIdx = nonSpaceIdxs.indexOf(i);
-                if (nsIdx < hintedCount) return `<span class="tw-box tw-box--hinted">${ch}</span>`;
-                const c = inputVal[userIdx++] || '';
-                return `<span class="tw-box${c ? ' tw-box--filled' : ''}">${c}</span>`;
-            }).join('');
+            let html = '', open = false;
+            letters.forEach((ch, i) => {
+                if (ch === ' ') {
+                    if (open) { html += '</span>'; open = false; }
+                    html += '<span class="tw-box-space"></span>';
+                    return;
+                }
+                if (!open) { html += '<span class="tw-word">'; open = true; }
+                if (nonSpaceIdxs.indexOf(i) < hintedCount) {
+                    html += `<span class="tw-box tw-box--hinted">${ch}</span>`;
+                } else {
+                    const c = inputVal[userIdx++] || '';
+                    html += `<span class="tw-box${c ? ' tw-box--filled' : ''}">${c}</span>`;
+                }
+            });
+            if (open) html += '</span>';
+            return html;
         }
 
         container.innerHTML = `
@@ -159,7 +173,7 @@ export async function initTestWords(container) {
         setTimeout(() => input.focus(), 50);
 
         function refresh() {
-            const val = input.value.replace(/[^a-zA-Z'-]/g, '');
+            const val = input.value.replace(/’/g, "'").replace(/[^a-zA-Z']/g, '');
             input.value = val;
             boxesEl.innerHTML = buildBoxesHTML(val);
         }
@@ -173,7 +187,7 @@ export async function initTestWords(container) {
 
         function checkAnswer() {
             if (card.classList.contains('tw-flipped')) return;
-            const val = input.value.replace(/[^a-zA-Z'-]/g, '');
+            const val = input.value.replace(/’/g, "'").replace(/[^a-zA-Z']/g, '');
 
             let combined = '';
             let userIdx = 0;
@@ -185,7 +199,7 @@ export async function initTestWords(container) {
                 full += ch === ' ' ? ' ' : (combined[cIdx++] ?? '');
             }
 
-            const isCorrect = full.toLowerCase().trim() === word.word.toLowerCase().trim();
+            const isCorrect = full.toLowerCase().trim() === spaced.toLowerCase().trim();
             if (isCorrect) recordCorrect(word.id);
 
             boxesEl.querySelectorAll('.tw-box').forEach(b =>
@@ -234,16 +248,17 @@ export async function initTestWords(container) {
         setTimeout(() => input.focus(), 50);
 
         container.querySelector('#tw-hint').addEventListener('click', () => {
-            hintRevealed = Math.min(hintRevealed + 1, word.word.length);
-            const shown  = word.word.substring(0, hintRevealed);
-            const dashes = word.word.substring(hintRevealed).replace(/[^ ]/g, '_');
+            const spaced = word.word.replace(/-/g, ' ');
+            hintRevealed = Math.min(hintRevealed + 1, spaced.length);
+            const shown  = spaced.substring(0, hintRevealed);
+            const dashes = spaced.substring(hintRevealed).replace(/[^ ]/g, '_');
             hintText.textContent = shown + dashes;
         });
 
         function checkAnswer() {
             if (answered) return;
             answered = true;
-            const isCorrect = input.value.trim().toLowerCase() === word.word.toLowerCase();
+            const isCorrect = norm(input.value) === norm(word.word);
             if (isCorrect) recordCorrect(word.id);
 
             flipCard(card, isCorrect);

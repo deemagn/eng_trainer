@@ -2993,3 +2993,8 @@ body {
     margin: 0;
     text-align: center;
 }
+
+.tw-word {
+    display: flex;
+    gap: 5px;
+}
