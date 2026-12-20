@@ -284,5 +284,15 @@ export async function initTestWords(container) {
         else renderStage3(word);
     }
 
+    document.addEventListener('keydown', function onEnter(e) {
+        if (e.key !== 'Enter') return;
+        // Don't fire when focus is on a text input
+        if (document.activeElement && ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const nextBtn = container.querySelector('#tw-next');
+        if (nextBtn && nextBtn.closest('#tw-next-wrap')?.style.display !== 'none') {
+            nextBtn.click();
+        }
+    });
+
     loadNext();
 }
