@@ -274,10 +274,14 @@ export async function initTestWords(container) {
     }
 
     // ── Entry ─────────────────────────────────────────────────
+    let lastWordId = null;
+
     function loadNext() {
         const pool = getPool();
         if (pool.length === 0) { renderComplete(); return; }
-        const word  = pool[Math.floor(Math.random() * pool.length)];
+        const candidates = pool.length > 1 ? pool.filter(w => w.id !== lastWordId) : pool;
+        const word = candidates[Math.floor(Math.random() * candidates.length)];
+        lastWordId = word.id;
         const stage = getState(word.id, progress).stage;
         if (stage === 1) renderStage1(word);
         else if (stage === 2) renderStage2(word);
