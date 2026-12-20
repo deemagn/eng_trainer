@@ -6,6 +6,7 @@ import { initDialogues } from './dialogues.js';
 import { initTasks }    from './tasks.js';
 import { initAuth }     from './auth.js';
 import { initReading }  from './reading.js';
+import { initTestWords } from './test-words.js';
 import { fetchLearnedWords, addLearnedWord, removeLearnedWord, generateLearnedText } from './api.js';
 
 function isIrregular(verb) {
@@ -519,6 +520,18 @@ initDialogues();
 initTasks(switchPage);
 initAuth();
 initReading();
+
+// ── Test Words ────────────────────────────────────────────
+{
+    let testInited = false;
+    const testTab = document.querySelector('[data-page="test"]');
+    testTab?.addEventListener('click', () => {
+        if (!testInited) {
+            testInited = true;
+            initTestWords(document.getElementById('test-content'));
+        }
+    });
+}
 
 document.addEventListener('keydown', (e) => {
     if (e.code === 'Escape') { closeList(); return; }
