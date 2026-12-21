@@ -1,16 +1,16 @@
 import { testWords } from '../data/test-words.js';
-import { fetchLearnedWords, addLearnedWord } from './api.js';
+import { fetchLearnedWords, addLearnedWord, removeLearnedWord } from './api.js';
 
-const PROGRESS_KEY = 'tw-progress';
+const PROGRESS_KEY = 'tw-progress';          // старое локальное хранилище (миграция)
+const PROGRESS_CAT = 'test-words-progress';  // прогресс в аккаунте: строки 'id:stage:s1:s2'
 const S1_PASS = 2;
 const S2_PASS = 4;
 
 function loadProgress() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
 }
-function saveProgress(p) {
-    try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(p)); } catch {}
-}
+function encodeState(id, s) { return `${id}:${s.stage}:${s.s1}:${s.s2}`; }
+function rank(s) { return s.stage * 1000 + s.s1 * 10 + s.s2; }
 function getState(id, progress) {
     return progress[id] || { stage: 1, s1: 0, s2: 0 };
 }
@@ -33,7 +33,42 @@ const HINT_ICON = `<svg width="17" height="17" viewBox="0 0 24 24" fill="none" s
 
 export async function initTestWords(container) {
     let learned  = await fetchLearnedWords('test-words');
-    let progress = loadProgress();
+    let progress = {};
+    const stored = {};   // id -> строка, которая сейчас лежит в аккаунте
+    let saveChain = Promise.resolve();
+
+    for (const str of await fetchLearnedWords(PROGRESS_CAT)) {
+        const [id, stage, s1, s2] = str.split(':');
+        const st = { stage: +stage, s1: +s1, s2: +s2 };
+        if (!id || [st.stage, st.s1, st.s2].some(isNaN)) continue;
+        if (!progress[id] || rank(st) > rank(progress[id])) {
+            if (stored[id]) removeLearnedWord(PROGRESS_CAT, stored[id]);   // убираем дубль
+            progress[id] = st; stored[id] = str;
+        } else {
+            removeLearnedWord(PROGRESS_CAT, str);
+        }
+    }
+
+    function persist(id) {
+        const next = encodeState(id, progress[id]);
+        const prev = stored[id];
+        if (next === prev) return;
+        stored[id] = next;
+        saveChain = saveChain.then(async () => {
+            await addLearnedWord(PROGRESS_CAT, next);
+            if (prev) await removeLearnedWord(PROGRESS_CAT, prev);
+        });
+    }
+
+    // Миграция прогресса, накопленного локально до появления синхронизации
+    const legacy = loadProgress();
+    for (const id of Object.keys(legacy)) {
+        if (!progress[id] || rank(legacy[id]) > rank(progress[id])) {
+            progress[id] = legacy[id];
+            persist(id);
+        }
+    }
+    try { localStorage.removeItem(PROGRESS_KEY); } catch {}
 
     function getPool() {
         return testWords.filter(w => !learned.has(String(w.id)));
@@ -51,7 +86,7 @@ export async function initTestWords(container) {
         if (s.stage === 1)      { s.s1++; if (s.s1 >= S1_PASS) s.stage = 2; }
         else if (s.stage === 2) { s.s2++; if (s.s2 >= S2_PASS) s.stage = 3; }
         progress[id] = s;
-        saveProgress(progress);
+        persist(id);
     }
 
     // Card HTML — only definition inside, interaction is outside
