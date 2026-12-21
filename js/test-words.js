@@ -92,6 +92,7 @@ export async function initTestWords(container) {
     // Card HTML — only definition inside, interaction is outside
     function cardHTML(word) {
         return `
+            ${statsHTML()}
             <div class="tw-card-scene">
                 <div class="tw-card" id="tw-card">
                     <div class="tw-card-face">
@@ -104,7 +105,33 @@ export async function initTestWords(container) {
             </div>`;
     }
 
+    // ── Session counters ──────────────────────────────────────
+    let sessionCorrect = 0;
+    let streak = 0;
+    let hintUsed = false;
+
+    function statsHTML() {
+        return `
+            <div class="tw-stats">
+                <div class="tw-stat"><span class="tw-stat-label">За сессию</span><span class="tw-stat-value" id="tw-stat-session">${sessionCorrect}</span></div>
+                <div class="tw-stat"><span class="tw-stat-label">Подряд</span><span class="tw-stat-value" id="tw-stat-streak">${streak}</span></div>
+            </div>`;
+    }
+    function updateStats() {
+        const a = container.querySelector('#tw-stat-session');
+        const b = container.querySelector('#tw-stat-streak');
+        if (a) a.textContent = sessionCorrect;
+        if (b) b.textContent = streak;
+    }
+    function useHint() {
+        hintUsed = true;
+        streak = 0;
+        updateStats();
+    }
+
     function flipCard(card, correct) {
+        if (correct) { sessionCorrect++; if (!hintUsed) streak++; } else { streak = 0; }
+        updateStats();
         setTimeout(() => {
             card.classList.add('tw-flipped', correct ? 'tw-card--correct' : 'tw-card--wrong');
         }, 300);
@@ -216,6 +243,7 @@ export async function initTestWords(container) {
 
         container.querySelector('#tw-hint').addEventListener('click', () => {
             if (hintedCount >= nonSpaceChars.length) return;
+            useHint();
             hintedCount++;
             refresh();
         });
@@ -284,6 +312,7 @@ export async function initTestWords(container) {
 
         container.querySelector('#tw-hint').addEventListener('click', () => {
             const spaced = word.word.replace(/-/g, ' ');
+            useHint();
             hintRevealed = Math.min(hintRevealed + 1, spaced.length);
             const shown  = spaced.substring(0, hintRevealed);
             const dashes = spaced.substring(hintRevealed).replace(/[^ ]/g, '_');
@@ -332,6 +361,7 @@ export async function initTestWords(container) {
         const candidates = pool.length > 1 ? pool.filter(w => w.id !== lastWordId) : pool;
         const word = candidates[Math.floor(Math.random() * candidates.length)];
         lastWordId = word.id;
+        hintUsed = false;
         const stage = getState(word.id, progress).stage;
         if (stage === 1) renderStage1(word);
         else if (stage === 2) renderStage2(word);
