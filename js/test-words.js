@@ -70,8 +70,11 @@ export async function initTestWords(container) {
     }
     try { localStorage.removeItem(PROGRESS_KEY); } catch {}
 
+    let phase3On = localStorage.getItem('tw-phase3') !== '0';
+
     function getPool() {
-        return testWords.filter(w => !learned.has(String(w.id)));
+        return testWords.filter(w => !learned.has(String(w.id)) &&
+            (phase3On || getState(w.id, progress).stage < 3));
     }
 
     function stageLabel(id) {
@@ -112,6 +115,11 @@ export async function initTestWords(container) {
 
     function statsHTML() {
         return `
+            <label class="tw-toggle">
+                <input type="checkbox" id="tw-phase3" ${phase3On ? 'checked' : ''}>
+                <span class="tw-toggle-track"><span class="tw-toggle-knob"></span></span>
+                <span class="tw-toggle-label">Phase 3</span>
+            </label>
             <div class="tw-stats">
                 <div class="tw-stat"><span class="tw-stat-label">За сессию</span><span class="tw-stat-value" id="tw-stat-session">${sessionCorrect}</span></div>
                 <div class="tw-stat"><span class="tw-stat-label">Подряд</span><span class="tw-stat-value" id="tw-stat-streak">${streak}</span></div>
@@ -349,7 +357,9 @@ export async function initTestWords(container) {
 
     // ── All learned ───────────────────────────────────────────
     function renderComplete() {
-        container.innerHTML = `<div class="tw-wrap"><p class="tw-empty">Все слова выучены! 🎉</p></div>`;
+        const msg = phase3On ? 'Все слова выучены! 🎉'
+            : 'Все оставшиеся слова на этапе 3. Включите Phase 3, чтобы продолжить.';
+        container.innerHTML = `<div class="tw-wrap">${statsHTML()}<p class="tw-empty">${msg}</p></div>`;
     }
 
     // ── Entry ─────────────────────────────────────────────────
@@ -376,6 +386,14 @@ export async function initTestWords(container) {
         if (nextBtn && nextBtn.closest('#tw-next-wrap')?.style.display !== 'none') {
             nextBtn.click();
         }
+    });
+
+    container.addEventListener('change', e => {
+        if (e.target.id !== 'tw-phase3') return;
+        phase3On = e.target.checked;
+        try { localStorage.setItem('tw-phase3', phase3On ? '1' : '0'); } catch {}
+        lastWordId = null;
+        loadNext();
     });
 
     loadNext();

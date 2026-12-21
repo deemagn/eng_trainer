@@ -3003,3 +3003,12 @@ body {
 .tw-stat { flex:1; display:flex; flex-direction:column; align-items:center; padding:8px 12px; background:#fff; border-radius:14px; box-shadow:0 2px 8px rgba(30,41,59,.08); }
 .tw-stat-label { font-size:12px; color:#64748b; }
 .tw-stat-value { font-size:22px; font-weight:700; color:#1e293b; }
+
+.tw-toggle { display:flex; align-items:center; gap:10px; align-self:flex-end; cursor:pointer; user-select:none; }
+.tw-toggle input { position:absolute; opacity:0; pointer-events:none; }
+.tw-toggle-track { width:42px; height:24px; border-radius:12px; background:#cbd5e1; position:relative; transition:background .2s; }
+.tw-toggle-knob { position:absolute; top:3px; left:3px; width:18px; height:18px; border-radius:50%; background:#fff; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .2s; }
+.tw-toggle input:checked + .tw-toggle-track { background:#6366f1; }
+.tw-toggle input:checked + .tw-toggle-track .tw-toggle-knob { transform:translateX(18px); }
+.tw-toggle input:focus-visible + .tw-toggle-track { outline:2px solid #6366f1; outline-offset:2px; }
+.tw-toggle-label { font-size:14px; font-weight:600; color:#475569; }
