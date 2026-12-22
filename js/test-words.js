@@ -70,6 +70,9 @@ export async function initTestWords(container) {
     }
     try { localStorage.removeItem(PROGRESS_KEY); } catch {}
 
+    const FAV_CAT = 'test-words-fav';
+    const favs = await fetchLearnedWords(FAV_CAT);
+
     let phase3On = localStorage.getItem('tw-phase3') !== '0';
 
     function getPool() {
@@ -115,11 +118,14 @@ export async function initTestWords(container) {
 
     function statsHTML() {
         return `
-            <label class="tw-toggle">
-                <input type="checkbox" id="tw-phase3" ${phase3On ? 'checked' : ''}>
-                <span class="tw-toggle-track"><span class="tw-toggle-knob"></span></span>
-                <span class="tw-toggle-label">Phase 3</span>
-            </label>
+            <div class="tw-topbar">
+                <button class="tw-list-btn" id="tw-fulllist">Full list</button>
+                <label class="tw-toggle">
+                    <input type="checkbox" id="tw-phase3" ${phase3On ? 'checked' : ''}>
+                    <span class="tw-toggle-track"><span class="tw-toggle-knob"></span></span>
+                    <span class="tw-toggle-label">Phase 3</span>
+                </label>
+            </div>
             <div class="tw-stats">
                 <div class="tw-stat"><span class="tw-stat-label">За сессию</span><span class="tw-stat-value" id="tw-stat-session">${sessionCorrect}</span></div>
                 <div class="tw-stat"><span class="tw-stat-label">Подряд</span><span class="tw-stat-value" id="tw-stat-streak">${streak}</span></div>
@@ -386,6 +392,61 @@ export async function initTestWords(container) {
         if (nextBtn && nextBtn.closest('#tw-next-wrap')?.style.display !== 'none') {
             nextBtn.click();
         }
+    });
+
+    // ── Full list modal ───────────────────────────────────────
+    function rowHTML(w, badge) {
+        const on = favs.has(String(w.id));
+        return `<div class="tw-list-row">
+            <span class="tw-list-word">${w.word}</span>
+            ${badge ? `<span class="tw-list-badge">${badge}</span>` : ''}
+            <button class="tw-star${on ? ' tw-star--on' : ''}" data-id="${w.id}" title="Избранное">${on ? '★' : '☆'}</button>
+        </div>`;
+    }
+
+    function openFullList() {
+        const inProgress = testWords
+            .filter(w => !learned.has(String(w.id)))
+            .map(w => ({ w, stage: getState(w.id, progress).stage }))
+            .sort((a, b) => a.stage - b.stage || a.w.id - b.w.id);
+        const done = testWords.filter(w => learned.has(String(w.id)));
+
+        const overlay = document.createElement('div');
+        overlay.className = 'tw-modal-overlay';
+        overlay.innerHTML = `
+            <div class="tw-modal" role="dialog" aria-modal="true">
+                <button class="tw-modal-close" aria-label="Закрыть">×</button>
+                <h3 class="tw-modal-title">Progress <span>${inProgress.length}</span></h3>
+                ${inProgress.map(x => rowHTML(x.w, 'Phase ' + x.stage)).join('') || '<p class="tw-list-empty">Пусто</p>'}
+                <h3 class="tw-modal-title">Learned <span>${done.length}</span></h3>
+                ${done.map(w => rowHTML(w, '')).join('') || '<p class="tw-list-empty">Пока нет выученных слов</p>'}
+            </div>`;
+
+        function close() {
+            overlay.remove();
+            document.removeEventListener('keydown', onKey);
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        document.addEventListener('keydown', onKey);
+
+        overlay.addEventListener('click', e => {
+            if (e.target === overlay || e.target.closest('.tw-modal-close')) { close(); return; }
+            const star = e.target.closest('.tw-star');
+            if (!star) return;
+            const id = star.dataset.id;
+            const on = !favs.has(id);
+            if (on) { favs.add(id); addLearnedWord(FAV_CAT, id); }
+            else    { favs.delete(id); removeLearnedWord(FAV_CAT, id); }
+            overlay.querySelectorAll(`.tw-star[data-id="${id}"]`).forEach(b => {
+                b.classList.toggle('tw-star--on', on);
+                b.textContent = on ? '★' : '☆';
+            });
+        });
+        document.body.appendChild(overlay);
+    }
+
+    container.addEventListener('click', e => {
+        if (e.target.closest('#tw-fulllist')) openFullList();
     });
 
     container.addEventListener('change', e => {
