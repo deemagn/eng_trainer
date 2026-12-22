@@ -3022,7 +3022,7 @@ body {
 .tw-list-row { display:flex; align-items:center; gap:10px; padding:10px 8px; border-radius:10px; transition:background .15s; }
 .tw-list-row:hover { background:rgba(255,255,255,.05); }
 .tw-list-word { flex:1; color:#fff; font-size:15px; font-weight:600; }
-.tw-list-badge { font-size:13px; color:#6366f1; white-space:nowrap; }
+.tw-list-badge { font-size:13px; color:#6366f1; white-space:nowrap; min-width:56px; }
 .tw-star { border:none; background:none; font-size:22px; line-height:1; color:rgba(255,255,255,.3); cursor:pointer; padding:0 2px; }
 .tw-star--on { color:#f59e0b; }
 .tw-list-empty { color:rgba(255,255,255,.4); font-size:14px; margin:4px 0; }

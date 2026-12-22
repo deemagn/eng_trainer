@@ -398,9 +398,9 @@ export async function initTestWords(container) {
     function rowHTML(w, badge) {
         const on = favs.has(String(w.id));
         return `<div class="tw-list-row">
-            <span class="tw-list-word">${w.word}</span>
-            ${badge ? `<span class="tw-list-badge">${badge}</span>` : ''}
             <button class="tw-star${on ? ' tw-star--on' : ''}" data-id="${w.id}" title="Избранное">${on ? '★' : '☆'}</button>
+            ${badge ? `<span class="tw-list-badge">${badge}</span>` : ''}
+            <span class="tw-list-word">${w.word}</span>
         </div>`;
     }
 
