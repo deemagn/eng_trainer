@@ -412,7 +412,7 @@ export async function initTestWords(container) {
         const done = testWords.filter(w => learned.has(String(w.id)));
 
         const overlay = document.createElement('div');
-        overlay.className = 'modal-overlay';
+        overlay.className = 'modal-overlay tw-overlay';
         overlay.innerHTML = `
             <div class="modal">
                 <div class="modal-header">
@@ -429,6 +429,7 @@ export async function initTestWords(container) {
 
         function close() {
             overlay.classList.remove('open');
+            document.body.style.overflow = '';
             document.removeEventListener('keydown', onKey);
             setTimeout(() => overlay.remove(), 300);
         }
@@ -449,6 +450,7 @@ export async function initTestWords(container) {
             });
         });
         document.body.appendChild(overlay);
+        document.body.style.overflow = 'hidden';
         requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
     }
 

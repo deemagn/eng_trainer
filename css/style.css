@@ -3026,3 +3026,8 @@ body {
 .tw-star { border:none; background:none; font-size:22px; line-height:1; color:rgba(255,255,255,.3); cursor:pointer; padding:0 2px; }
 .tw-star--on { color:#f59e0b; }
 .tw-list-empty { color:rgba(255,255,255,.4); font-size:14px; margin:4px 0; }
+
+/* Full list: blur over the 3D-flipped card causes flicker while scrolling */
+.modal-overlay.tw-overlay { backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(0,0,0,.78); }
+.tw-overlay .modal { will-change:transform; }
+.tw-overlay .modal-body { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
