@@ -3031,3 +3031,5 @@ body {
 .modal-overlay.tw-overlay { backdrop-filter:none; -webkit-backdrop-filter:none; background:rgba(0,0,0,.78); }
 .tw-overlay .modal { will-change:transform; }
 .tw-overlay .modal-body { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
+
+.task-view-content .tw-wrap { margin: 0 auto; }
