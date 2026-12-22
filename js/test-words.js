@@ -412,25 +412,31 @@ export async function initTestWords(container) {
         const done = testWords.filter(w => learned.has(String(w.id)));
 
         const overlay = document.createElement('div');
-        overlay.className = 'tw-modal-overlay';
+        overlay.className = 'modal-overlay';
         overlay.innerHTML = `
-            <div class="tw-modal" role="dialog" aria-modal="true">
-                <button class="tw-modal-close" aria-label="Закрыть">×</button>
-                <h3 class="tw-modal-title">Progress <span>${inProgress.length}</span></h3>
-                ${inProgress.map(x => rowHTML(x.w, 'Phase ' + x.stage)).join('') || '<p class="tw-list-empty">Пусто</p>'}
-                <h3 class="tw-modal-title">Learned <span>${done.length}</span></h3>
-                ${done.map(w => rowHTML(w, '')).join('') || '<p class="tw-list-empty">Пока нет выученных слов</p>'}
+            <div class="modal">
+                <div class="modal-header">
+                    <h3>Весь список — ${testWords.length} слов</h3>
+                    <button class="modal-close">✕</button>
+                </div>
+                <div class="modal-body">
+                    <h4 class="tw-modal-title">Progress <span>${inProgress.length}</span></h4>
+                    ${inProgress.map(x => rowHTML(x.w, 'Phase ' + x.stage)).join('') || '<p class="tw-list-empty">Пусто</p>'}
+                    <h4 class="tw-modal-title">Learned <span>${done.length}</span></h4>
+                    ${done.map(w => rowHTML(w, '')).join('') || '<p class="tw-list-empty">Пока нет выученных слов</p>'}
+                </div>
             </div>`;
 
         function close() {
-            overlay.remove();
+            overlay.classList.remove('open');
             document.removeEventListener('keydown', onKey);
+            setTimeout(() => overlay.remove(), 300);
         }
-        function onKey(e) { if (e.key === 'Escape') close(); }
+        function onKey(e) { if (e.code === 'Escape') close(); }
         document.addEventListener('keydown', onKey);
 
         overlay.addEventListener('click', e => {
-            if (e.target === overlay || e.target.closest('.tw-modal-close')) { close(); return; }
+            if (e.target === overlay || e.target.closest('.modal-close')) { close(); return; }
             const star = e.target.closest('.tw-star');
             if (!star) return;
             const id = star.dataset.id;
@@ -443,6 +449,7 @@ export async function initTestWords(container) {
             });
         });
         document.body.appendChild(overlay);
+        requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
     }
 
     container.addEventListener('click', e => {
