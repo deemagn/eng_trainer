@@ -431,7 +431,7 @@ export async function initTestWords(container) {
             overlay.classList.remove('open');
             document.body.style.overflow = '';
             document.removeEventListener('keydown', onKey);
-            setTimeout(() => overlay.remove(), 300);
+            setTimeout(() => { overlay.remove(); container.style.visibility = ''; }, 300);
         }
         function onKey(e) { if (e.code === 'Escape') close(); }
         document.addEventListener('keydown', onKey);
@@ -451,6 +451,7 @@ export async function initTestWords(container) {
         });
         document.body.appendChild(overlay);
         document.body.style.overflow = 'hidden';
+        container.style.visibility = 'hidden';   // 3D-карточка под окном мигает при скролле (compositing bug)
         requestAnimationFrame(() => requestAnimationFrame(() => overlay.classList.add('open')));
     }
 
