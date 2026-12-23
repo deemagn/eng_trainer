@@ -401,6 +401,8 @@ export async function initTestWords(container) {
             <button class="tw-star${on ? ' tw-star--on' : ''}" data-id="${w.id}" title="Избранное">${on ? '★' : '☆'}</button>
             ${badge ? `<span class="tw-list-badge">${badge}</span>` : ''}
             <span class="tw-list-word">${w.word}</span>
+            <button class="tw-info" title="Определение" aria-label="Определение">i</button>
+            <p class="tw-list-def" hidden>${w.definition}</p>
         </div>`;
     }
 
@@ -438,6 +440,13 @@ export async function initTestWords(container) {
 
         overlay.addEventListener('click', e => {
             if (e.target === overlay || e.target.closest('.modal-close')) { close(); return; }
+            const info = e.target.closest('.tw-info');
+            if (info) {
+                const def = info.parentElement.querySelector('.tw-list-def');
+                def.hidden = !def.hidden;
+                info.classList.toggle('tw-info--on', !def.hidden);
+                return;
+            }
             const star = e.target.closest('.tw-star');
             if (!star) return;
             const id = star.dataset.id;

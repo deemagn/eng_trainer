@@ -3032,3 +3032,9 @@ body {
 .tw-overlay .modal-body { overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 
 .task-view-content .tw-wrap { margin: 0 auto; }
+
+.tw-list-row { flex-wrap:wrap; }
+.tw-info { width:22px; height:22px; border-radius:50%; border:1.5px solid rgba(255,255,255,.35); background:none; color:rgba(255,255,255,.55); font-size:13px; font-weight:700; font-style:italic; font-family:Georgia,serif; line-height:1; cursor:pointer; flex-shrink:0; padding:0; }
+.tw-info:hover, .tw-info--on { border-color:#a5b4fc; color:#a5b4fc; background:rgba(99,102,241,.18); }
+.tw-list-def { flex-basis:100%; margin:2px 0 2px 34px; font-size:14px; line-height:1.45; color:rgba(255,255,255,.65); }
+.tw-list-def[hidden] { display:none; }
