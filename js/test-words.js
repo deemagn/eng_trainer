@@ -229,7 +229,8 @@ export async function initTestWords(container) {
                 <div id="tw-interact">
                     <div class="tw-boxes" id="tw-boxes">${buildBoxesHTML('')}</div>
                     <input id="tw-input" class="tw-hidden-input" type="text"
-                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                        name="tw-answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        inputmode="text" enterkeyhint="done" data-form-type="other" data-lpignore="true" aria-autocomplete="none">
                     <div class="tw-row-actions">
                         <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
                         <button class="tw-submit-btn" id="tw-submit">Проверить</button>
@@ -305,7 +306,8 @@ export async function initTestWords(container) {
                 <div id="tw-interact">
                     <input id="tw-input" class="tw-free-input" type="text"
                         placeholder="Введите фразовый глагол…"
-                        autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                        name="tw-answer" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                        inputmode="text" enterkeyhint="done" data-form-type="other" data-lpignore="true" aria-autocomplete="none">
                     <p class="tw-hint-text" id="tw-hint-text"></p>
                     <div class="tw-row-actions">
                         <button class="tw-hint-btn" id="tw-hint" title="Подсказка">${HINT_ICON}</button>
