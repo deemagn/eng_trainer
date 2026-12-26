@@ -380,12 +380,19 @@ export async function initTestWords(container) {
 
     // ── Entry ─────────────────────────────────────────────────
     let lastWordId = null;
+    const seenIds = new Set();
 
     function loadNext() {
         const pool = getPool();
         if (pool.length === 0) { renderComplete(); return; }
-        const candidates = pool.length > 1 ? pool.filter(w => w.id !== lastWordId) : pool;
+        // В рамках сессии слова не повторяются; когда все показаны — новый круг
+        let candidates = pool.filter(w => !seenIds.has(w.id));
+        if (candidates.length === 0) {
+            seenIds.clear();
+            candidates = pool.length > 1 ? pool.filter(w => w.id !== lastWordId) : pool;
+        }
         const word = candidates[Math.floor(Math.random() * candidates.length)];
+        seenIds.add(word.id);
         lastWordId = word.id;
         hintUsed = false;
         const stage = getState(word.id, progress).stage;
