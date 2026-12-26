@@ -5,14 +5,15 @@ const PROGRESS_KEY = 'tw-progress';          // старое локальное 
 const PROGRESS_CAT = 'test-words-progress';  // прогресс в аккаунте: строки 'id:stage:s1:s2'
 const S1_PASS = 2;
 const S2_PASS = 4;
+const S3_PASS = 10;   // верных ответов подряд на этапе 3 до авто-«выучено»
 
 function loadProgress() {
     try { return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || {}; } catch { return {}; }
 }
-function encodeState(id, s) { return `${id}:${s.stage}:${s.s1}:${s.s2}`; }
-function rank(s) { return s.stage * 1000 + s.s1 * 10 + s.s2; }
+function encodeState(id, s) { return `${id}:${s.stage}:${s.s1}:${s.s2}:${s.s3 || 0}`; }
+function rank(s) { return s.stage * 1000000 + s.s1 * 10000 + s.s2 * 100 + (s.s3 || 0); }
 function getState(id, progress) {
-    return progress[id] || { stage: 1, s1: 0, s2: 0 };
+    return progress[id] || { stage: 1, s1: 0, s2: 0, s3: 0 };
 }
 function norm(s) {
     return s.toLowerCase().replace(/’/g, "'").replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
@@ -38,8 +39,8 @@ export async function initTestWords(container) {
     let saveChain = Promise.resolve();
 
     for (const str of await fetchLearnedWords(PROGRESS_CAT)) {
-        const [id, stage, s1, s2] = str.split(':');
-        const st = { stage: +stage, s1: +s1, s2: +s2 };
+        const [id, stage, s1, s2, s3] = str.split(':');
+        const st = { stage: +stage, s1: +s1, s2: +s2, s3: +(s3 || 0) };
         if (!id || [st.stage, st.s1, st.s2].some(isNaN)) continue;
         if (!progress[id] || rank(st) > rank(progress[id])) {
             if (stored[id]) removeLearnedWord(PROGRESS_CAT, stored[id]);   // убираем дубль
@@ -85,6 +86,15 @@ export async function initTestWords(container) {
         if (s.stage === 1) return `Уровень 1 &nbsp;·&nbsp; ${s.s1}/${S1_PASS}`;
         if (s.stage === 2) return `Уровень 2 &nbsp;·&nbsp; ${s.s2}/${S2_PASS}`;
         return 'Уровень 3';
+    }
+
+    // Этап 3: верный ответ без подсказки +1, неверный или с подсказкой — сброс
+    function recordStage3(id, counted) {
+        const s = getState(id, progress);
+        s.s3 = counted ? (s.s3 || 0) + 1 : 0;
+        progress[id] = s;
+        persist(id);
+        return s.s3;
     }
 
     function recordCorrect(id) {
@@ -315,7 +325,7 @@ export async function initTestWords(container) {
                     </div>
                 </div>
                 <div class="tw-next-wrap" id="tw-next-wrap" style="display:none">
-                    <button class="tw-learned-btn" id="tw-learned" style="display:none">✓ Выучено</button>
+                    <div class="tw-s3-counter" id="tw-s3-counter"></div>
                     <button class="tw-next-btn" id="tw-next">Следующее →</button>
                 </div>
             </div>`;
@@ -339,22 +349,20 @@ export async function initTestWords(container) {
             if (answered) return;
             answered = true;
             const isCorrect = norm(input.value) === norm(word.word);
-            if (isCorrect) recordCorrect(word.id);
+            const count = recordStage3(word.id, isCorrect && !hintUsed);
+            const done  = count >= S3_PASS;
+            if (done) {
+                learned.add(String(word.id));
+                addLearnedWord('test-words', String(word.id));
+            }
 
             flipCard(card, isCorrect);
             setTimeout(() => {
                 interact.style.display = 'none';
-                const nextWrap = container.querySelector('#tw-next-wrap');
-                nextWrap.style.display = '';
-                if (isCorrect) {
-                    const learnedBtn = container.querySelector('#tw-learned');
-                    learnedBtn.style.display = '';
-                    learnedBtn.addEventListener('click', async () => {
-                        await addLearnedWord('test-words', String(word.id));
-                        learned.add(String(word.id));
-                        loadNext();
-                    });
-                }
+                container.querySelector('#tw-next-wrap').style.display = '';
+                const counter = container.querySelector('#tw-s3-counter');
+                counter.textContent = done ? `${S3_PASS}/${S3_PASS} · Выучено ✓` : `${count}/${S3_PASS}`;
+                counter.classList.toggle('tw-s3-counter--done', done);
             }, 900);
         }
 

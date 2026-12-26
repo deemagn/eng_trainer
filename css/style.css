@@ -3038,3 +3038,6 @@ body {
 .tw-info:hover, .tw-info--on { border-color:#a5b4fc; color:#a5b4fc; background:rgba(99,102,241,.18); }
 .tw-list-def { flex-basis:100%; margin:2px 0 2px 34px; font-size:14px; line-height:1.45; color:rgba(255,255,255,.65); }
 .tw-list-def[hidden] { display:none; }
+
+.tw-s3-counter { display:flex; align-items:center; justify-content:center; padding:0 22px; min-width:72px; font-size:18px; font-weight:700; color:#1e293b; background:#fff; border-radius:50px; box-shadow:0 2px 8px rgba(30,41,59,.1); white-space:nowrap; }
+.tw-s3-counter--done { color:#16a34a; }
