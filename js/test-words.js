@@ -88,10 +88,10 @@ export async function initTestWords(container) {
         return 'Уровень 3';
     }
 
-    // Этап 3: верный ответ без подсказки +1, неверный или с подсказкой — сброс
+    // Этап 3: верный ответ без подсказки +1, неверный или с подсказкой -1 (не ниже 0)
     function recordStage3(id, counted) {
         const s = getState(id, progress);
-        s.s3 = counted ? (s.s3 || 0) + 1 : 0;
+        s.s3 = counted ? (s.s3 || 0) + 1 : Math.max(0, (s.s3 || 0) - 1);
         progress[id] = s;
         persist(id);
         return s.s3;
