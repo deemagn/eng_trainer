@@ -15,6 +15,10 @@ function rank(s) { return s.stage * 1000000 + s.s1 * 10000 + s.s2 * 100 + (s.s3 
 function getState(id, progress) {
     return progress[id] || { stage: 1, s1: 0, s2: 0, s3: 0 };
 }
+// '**phrase**' в примере -> жирный
+function exampleHTML(t) {
+    return t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+}
 function norm(s) {
     return s.toLowerCase().replace(/’/g, "'").replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -116,6 +120,7 @@ export async function initTestWords(container) {
                     </div>
                     <div class="tw-card-face tw-card-back">
                         <p class="tw-answer-word">${word.word}</p>
+                        ${word.example ? `<p class="tw-example">${exampleHTML(word.example)}</p>` : ''}
                     </div>
                 </div>
             </div>`;

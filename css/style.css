@@ -3041,3 +3041,7 @@ body {
 
 .tw-s3-counter { display:flex; align-items:center; justify-content:center; padding:0 22px; min-width:72px; font-size:18px; font-weight:700; color:#1e293b; background:#fff; border-radius:50px; box-shadow:0 2px 8px rgba(30,41,59,.1); white-space:nowrap; }
 .tw-s3-counter--done { color:#16a34a; }
+
+/* Example sentence at the bottom of the card back */
+.tw-example { position:absolute; left:24px; right:24px; bottom:18px; margin:0; font-size:13px; line-height:1.4; color:#64748b; text-align:center; }
+.tw-example b { font-weight:700; color:#0f172a; }
