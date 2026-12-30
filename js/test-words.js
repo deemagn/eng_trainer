@@ -443,11 +443,21 @@ export async function initTestWords(container) {
                     <h3>Весь список — ${testWords.length} слов</h3>
                     <button class="modal-close">✕</button>
                 </div>
-                <div class="modal-body">
-                    <h4 class="tw-modal-title">Progress <span>${inProgress.length}</span></h4>
-                    ${inProgress.map(x => rowHTML(x.w, 'Phase ' + x.stage)).join('') || '<p class="tw-list-empty">Пусто</p>'}
-                    <h4 class="tw-modal-title">Learned <span>${done.length}</span></h4>
-                    ${done.map(w => rowHTML(w, '')).join('') || '<p class="tw-list-empty">Пока нет выученных слов</p>'}
+                <div class="tw-progress-bar" title="${inProgress.length} / ${done.length}">
+                    <div class="tw-progress-blue"  style="width:${(inProgress.length / testWords.length * 100).toFixed(2)}%"></div>
+                    <div class="tw-progress-green" style="width:${(done.length / testWords.length * 100).toFixed(2)}%"></div>
+                </div>
+                <div class="tw-tabs">
+                    <button class="tw-tab tw-tab--blue tw-tab--active" data-tab="progress">In progress: ${inProgress.length}</button>
+                    <button class="tw-tab tw-tab--green" data-tab="learned">Learned: ${done.length}</button>
+                </div>
+                <div class="modal-body" id="tw-list-body">
+                    <div class="tw-panel" data-panel="progress">
+                        ${inProgress.map(x => rowHTML(x.w, 'Phase ' + x.stage)).join('') || '<p class="tw-list-empty">Пусто</p>'}
+                    </div>
+                    <div class="tw-panel" data-panel="learned" hidden>
+                        ${done.map(w => rowHTML(w, '')).join('') || '<p class="tw-list-empty">Пока нет выученных слов</p>'}
+                    </div>
                 </div>
             </div>`;
 
@@ -462,6 +472,13 @@ export async function initTestWords(container) {
 
         overlay.addEventListener('click', e => {
             if (e.target === overlay || e.target.closest('.modal-close')) { close(); return; }
+            const tab = e.target.closest('.tw-tab');
+            if (tab) {
+                overlay.querySelectorAll('.tw-tab').forEach(t => t.classList.toggle('tw-tab--active', t === tab));
+                overlay.querySelectorAll('.tw-panel').forEach(pn => { pn.hidden = pn.dataset.panel !== tab.dataset.tab; });
+                overlay.querySelector('#tw-list-body').scrollTop = 0;
+                return;
+            }
             const info = e.target.closest('.tw-info');
             if (info) {
                 const def = info.parentElement.querySelector('.tw-list-def');
