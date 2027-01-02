@@ -19,6 +19,12 @@ function getState(id, progress) {
 function exampleHTML(t) {
     return t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
+// Кнопка не должна забирать фокус у поля ввода (иначе на телефоне закрывается клавиатура)
+function keepFocus(btn, input) {
+    btn.addEventListener('mousedown',  e => e.preventDefault());
+    btn.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
+    btn.addEventListener('click', () => input.focus());
+}
 function norm(s) {
     return s.toLowerCase().replace(/’/g, "'").replace(/-/g, ' ').replace(/\s+/g, ' ').trim();
 }
@@ -271,6 +277,7 @@ export async function initTestWords(container) {
         }
         input.addEventListener('input', refresh);
 
+        keepFocus(container.querySelector('#tw-hint'), input);
         container.querySelector('#tw-hint').addEventListener('click', () => {
             if (hintedCount >= nonSpaceChars.length) return;
             useHint();
@@ -341,6 +348,7 @@ export async function initTestWords(container) {
         const interact = container.querySelector('#tw-interact');
         setTimeout(() => input.focus(), 50);
 
+        keepFocus(container.querySelector('#tw-hint'), input);
         container.querySelector('#tw-hint').addEventListener('click', () => {
             const spaced = word.word.replace(/-/g, ' ');
             useHint();
