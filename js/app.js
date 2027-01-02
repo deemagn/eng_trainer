@@ -6,7 +6,7 @@ import { initDialogues } from './dialogues.js';
 import { initTasks }    from './tasks.js';
 import { initAuth }     from './auth.js';
 import { initReading }  from './reading.js';
-import { initTestWords } from './test-words.js';
+import { initTestWords } from './test-words.js?v=20270102';
 import { fetchLearnedWords, addLearnedWord, removeLearnedWord, generateLearnedText } from './api.js';
 
 function isIrregular(verb) {

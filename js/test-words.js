@@ -19,9 +19,9 @@ function getState(id, progress) {
 function exampleHTML(t) {
     return t.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
 }
-// Кнопка не должна забирать фокус у поля ввода (иначе на телефоне закрывается клавиатура)
+// После нажатия возвращаем фокус в поле (в рамках жеста пользователя — клавиатура остаётся).
+// preventDefault на mousedown/touchstart не используем: на мобильных он может гасить клик.
 function keepFocus(btn, input) {
-    btn.addEventListener('mousedown',  e => e.preventDefault());
     btn.addEventListener('click', () => input.focus());
 }
 function norm(s) {
