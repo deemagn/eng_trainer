@@ -22,7 +22,6 @@ function exampleHTML(t) {
 // Кнопка не должна забирать фокус у поля ввода (иначе на телефоне закрывается клавиатура)
 function keepFocus(btn, input) {
     btn.addEventListener('mousedown',  e => e.preventDefault());
-    btn.addEventListener('touchstart', e => e.preventDefault(), { passive: false });
     btn.addEventListener('click', () => input.focus());
 }
 function norm(s) {
